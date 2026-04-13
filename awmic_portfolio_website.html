@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a0f;
+    color: #f0f0f0;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  :root {
+    --red: #e63946;
+    --red-dark: #b02030;
+    --red-glow: rgba(230,57,70,0.3);
+    --gold: #ffd60a;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(230,57,70,0.3);
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900; font-size: 22px;
+    color: var(--red);
+    letter-spacing: 3px;
+  }
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  .nav-links a {
+    color: #aaa; text-decoration: none;
+    font-size: 13px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover { color: var(--red); }
+
+  /* SECTIONS */
+  section { display: none; }
+  section.active { display: block; }
+
+  /* HERO */
+  .hero {
+    min-height: calc(100vh - 60px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(230,57,70,0.15) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(230,57,70,0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(230,57,70,0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove { from { background-position: 0 0; } to { background-position: 0 50px; } }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(230,57,70,0.15);
+    border: 1px solid var(--border);
+    color: var(--red);
+    font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    padding: 6px 18px; border-radius: 20px; margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(3rem, 10vw, 7rem);
+    font-weight: 900;
+    line-height: 1;
+    color: #fff;
+    margin-bottom: 0.3rem;
+    position: relative;
+  }
+  .hero h1 span { color: var(--red); }
+  .hero-sub {
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    color: #888; margin-bottom: 0.5rem; letter-spacing: 2px;
+  }
+  .hero-desc {
+    max-width: 520px;
+    font-size: 15px; color: #666; line-height: 1.7;
+    margin: 1rem auto 2.5rem;
+  }
+  .hero-stats {
+    display: flex; gap: 3rem; justify-content: center;
+    margin-bottom: 3rem; flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem; font-weight: 900; color: #fff;
+    display: block;
+  }
+  .stat-num span { color: var(--red); }
+  .stat-label { font-size: 11px; color: #555; letter-spacing: 1px; text-transform: uppercase; }
+
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--red); color: #fff;
+    border: none; padding: 14px 32px;
+    border-radius: 4px; font-size: 14px; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--red-dark); transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent; color: #fff;
+    border: 1px solid rgba(255,255,255,0.2); padding: 14px 32px;
+    border-radius: 4px; font-size: 14px; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--red); color: var(--red); }
+
+  /* SCROLL INDICATOR */
+  .scroll-hint {
+    position: absolute; bottom: 2rem;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    color: #444; font-size: 11px; letter-spacing: 1px;
+  }
+  .scroll-line {
+    width: 1px; height: 40px; background: linear-gradient(to bottom, var(--red), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+  /* SECTIONS COMMON */
+  .section-inner { max-width: 1000px; margin: 0 auto; padding: 5rem 2rem; }
+  .section-tag {
+    font-size: 11px; color: var(--red); letter-spacing: 3px; text-transform: uppercase;
+    font-weight: 600; margin-bottom: 0.5rem;
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 900; color: #fff;
+    margin-bottom: 1rem; line-height: 1.1;
+  }
+  .section-title span { color: var(--red); }
+  .section-desc { color: #666; font-size: 15px; line-height: 1.7; max-width: 550px; margin-bottom: 3rem; }
+
+  /* VIDEOS GRID */
+  .videos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+  .video-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px; overflow: hidden;
+    transition: all 0.25s; cursor: pointer;
+    text-decoration: none; color: inherit;
+    display: block;
+  }
+  .video-card:hover { border-color: var(--red); transform: translateY(-4px); }
+  .video-thumb {
+    width: 100%; aspect-ratio: 16/9;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .video-thumb-bg {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+  }
+  .play-btn {
+    position: absolute;
+    width: 44px; height: 44px;
+    background: rgba(230,57,70,0.9);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .play-btn::after {
+    content: '';
+    border: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+    border-left: 14px solid #fff; margin-left: 3px;
+  }
+  .video-info { padding: 0.75rem 1rem; }
+  .video-title { font-size: 13px; font-weight: 600; color: #ddd; line-height: 1.4; margin-bottom: 0.4rem; }
+  .video-meta { font-size: 11px; color: #555; }
+  .video-views { color: var(--red); font-weight: 600; }
+
+  /* MERCH */
+  .merch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2rem; margin-bottom: 2rem;
+  }
+  .merch-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; overflow: hidden;
+    transition: all 0.3s; position: relative;
+  }
+  .merch-card:hover { border-color: var(--red); transform: translateY(-6px); }
+  .merch-badge {
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    background: var(--red); color: #fff;
+    font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 3px;
+  }
+  .merch-img {
+    width: 100%; aspect-ratio: 1;
+    background: linear-gradient(135deg, #1a1a30, #2a1a1a);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem; padding: 1rem;
+  }
+  .merch-body { padding: 1.25rem; }
+  .merch-name { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 0.3rem; }
+  .merch-sub { font-size: 12px; color: #555; margin-bottom: 1rem; }
+  .merch-row { display: flex; align-items: center; justify-content: space-between; }
+  .merch-price { font-family: 'Orbitron', monospace; font-size: 18px; font-weight: 900; color: var(--gold); }
+  .btn-merch {
+    background: var(--surface2); color: #fff;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 8px 16px; border-radius: 4px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; text-decoration: none; display: inline-block;
+  }
+  .btn-merch:hover { background: var(--red); border-color: var(--red); }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1.2fr;
+    gap: 4rem; align-items: center;
+  }
+  @media (max-width: 650px) { .about-grid { grid-template-columns: 1fr; } }
+  .about-avatar {
+    aspect-ratio: 1; border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8rem;
+    position: relative; overflow: hidden;
+  }
+  .about-avatar::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 30%, rgba(230,57,70,0.15), transparent 60%);
+  }
+  .about-info { }
+  .about-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.5rem; font-weight: 900; color: #fff; margin-bottom: 0.25rem;
+  }
+  .about-handle { color: var(--red); font-size: 14px; font-weight: 600; letter-spacing: 1px; margin-bottom: 1.5rem; }
+  .about-text { color: #777; font-size: 14px; line-height: 1.8; margin-bottom: 1.5rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 2rem; }
+  .chip {
+    background: rgba(230,57,70,0.1); border: 1px solid rgba(230,57,70,0.25);
+    color: #cc3344; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 3px;
+  }
+  .social-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .social-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid rgba(255,255,255,0.08);
+    color: #aaa; text-decoration: none;
+    padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 500;
+    transition: all 0.2s;
+  }
+  .social-btn:hover { color: #fff; border-color: var(--red); background: rgba(230,57,70,0.1); }
+
+  /* CONTACT */
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;
+  }
+  @media (max-width: 650px) { .contact-grid { grid-template-columns: 1fr; } }
+  .contact-block { }
+  .contact-block h3 {
+    font-family: 'Orbitron', monospace; font-size: 1rem; color: #fff; margin-bottom: 1.5rem;
+  }
+  .contact-item {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .contact-icon {
+    width: 36px; height: 36px; flex-shrink: 0;
+    background: rgba(230,57,70,0.1); border: 1px solid var(--border);
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .contact-label { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+  .contact-val { font-size: 14px; color: #ccc; }
+  .contact-val a { color: var(--red); text-decoration: none; }
+  .contact-val a:hover { text-decoration: underline; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 2rem;
+    text-align: center;
+    color: #333; font-size: 12px;
+  }
+  footer span { color: var(--red); }
+
+  /* ANIMATED LOGO */
+  .logo-roblox {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 50px; padding: 6px 16px; margin-bottom: 1.5rem;
+  }
+  .logo-roblox-dot {
+    width: 8px; height: 8px; background: var(--red); border-radius: 2px;
+    animation: blink 1.5s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .logo-roblox-text { font-size: 11px; color: #666; letter-spacing: 1px; }
+
+  /* TICKER */
+  .ticker-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: rgba(230,57,70,0.04);
+    padding: 10px 0;
+    white-space: nowrap;
+  }
+  .ticker-inner {
+    display: inline-block;
+    animation: ticker 20s linear infinite;
+    font-size: 12px; color: #555; letter-spacing: 2px; text-transform: uppercase;
+  }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .ticker-sep { color: var(--red); margin: 0 1.5rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">AWMIC</div>
+  <ul class="nav-links">
+    <li><a onclick="show('home')">Home</a></li>
+    <li><a onclick="show('videos')">Videos</a></li>
+    <li><a onclick="show('merch')">Merch</a></li>
+    <li><a onclick="show('about')">About</a></li>
+    <li><a onclick="show('contact')">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HOME -->
+<section id="home" class="active">
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-badge">🎮 Roblox Content Creator</div>
+    <h1>AW<span>MIC</span></h1>
+    <p class="hero-sub">@AWMIC · YouTube · Roblox</p>
+    <p class="hero-desc">Roblox gameplay, guides, and chaos. From Jailbreak to Grow a Garden — if it's on Roblox, we're living it.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">3.05<span>K</span></span>
+        <span class="stat-label">Subscribers</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">6.2<span>L</span></span>
+        <span class="stat-label">Top Video Views</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">10<span>+</span></span>
+        <span class="stat-label">Videos</span>
+      </div>
+    </div>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="show('videos')">Watch Videos</button>
+      <button class="btn-outline" onclick="show('merch')">Shop Merch</button>
+    </div>
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+
+  <div class="ticker-wrap">
+    <div class="ticker-inner">
+      ROBLOX CREATOR <span class="ticker-sep">✦</span> YOUTUBE @AWMIC <span class="ticker-sep">✦</span> JAILBREAK GUIDES <span class="ticker-sep">✦</span> GROW A GARDEN <span class="ticker-sep">✦</span> 3.05K SUBSCRIBERS <span class="ticker-sep">✦</span> DISCORD COMMUNITY <span class="ticker-sep">✦</span> ROBLOX MERCH AVAILABLE <span class="ticker-sep">✦</span> ROBLOX CREATOR <span class="ticker-sep">✦</span> YOUTUBE @AWMIC <span class="ticker-sep">✦</span> JAILBREAK GUIDES <span class="ticker-sep">✦</span> GROW A GARDEN <span class="ticker-sep">✦</span> 3.05K SUBSCRIBERS <span class="ticker-sep">✦</span>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEOS -->
+<section id="videos">
+  <div class="section-inner">
+    <p class="section-tag">Latest Content</p>
+    <h2 class="section-title">Watch <span>AWMIC</span></h2>
+    <p class="section-desc">Roblox gameplay, tips, and wild moments. Click any video to watch on YouTube.</p>
+    <div class="videos-grid">
+      <a class="video-card" href="https://www.youtube.com/@AWMIC/videos" target="_blank">
+        <div class="video-thumb">
+          <div class="video-thumb-bg" style="background:#1a1020; font-size:3rem;">🚔</div>
+          <div class="play-btn"></div>
+        </div>
+        <div class="video-info">
+          <div class="video-title">Run from this Prison Runn! | AWMIC | Roblox</div>
+          <div class="video-meta"><span class="video-views">41 views</span> · 2 months ago · 11:54</div>
+        </div>
+      </a>
+      <a class="video-card" href="https://www.youtube.com/@AWMIC/videos" target="_blank">
+        <div class="video-thumb">
+          <div class="video-thumb-bg" style="background:#0a1a20; font-size:3rem;">🦊</div>
+          <div class="play-btn"></div>
+        </div>
+        <div class="video-info">
+          <div class="video-title">Zootopia Police Family Prison Run Escape! (Obby) | Roblox</div>
+          <div class="video-meta"><span class="video-views">54 views</span> · 3 months ago · 9:01</div>
+        </div>
+      </a>
+      <a class="video-card" href="https://www.youtube.com/@AWMIC/videos" target="_blank">
+        <div class="video-thumb">
+          <div class="video-thumb-bg" style="background:#0a2010; font-size:3rem;">🌱</div>
+          <div class="play-btn"></div>
+        </div>
+        <div class="video-info">
+          <div class="video-title">*New* Sprinkler Method in Grow a Garden 🌱 | Roblox</div>
+          <div class="video-meta"><span class="video-views">2.1K views</span> · 9 months ago · 4:15</div>
+        </div>
+      </a>
+      <a class="video-card" href="https://www.youtube.com/@AWMIC/videos" target="_blank">
+        <div class="video-thumb">
+          <div class="video-thumb-bg" style="background:#201a00; font-size:3rem;">💰</div>
+          <div class="play-btn"></div>
+        </div>
+        <div class="video-info">
+          <div class="video-title">How to make 1 Million in an hour | Grinding Method | Roblox Jailbreak</div>
+          <div class="video-meta"><span class="video-views" style="color:#ffd60a;">6.2 lakh views</span> · 4 years ago · 6:13</div>
+        </div>
+      </a>
+    </div>
+    <div style="text-align:center; margin-top:3rem;">
+      <a class="btn-primary" href="https://www.youtube.com/@AWMIC/videos" target="_blank">View All Videos →</a>
+    </div>
+  </div>
+</section>
+
+<!-- MERCH -->
+<section id="merch">
+  <div class="section-inner">
+    <p class="section-tag">Official Roblox Items</p>
+    <h2 class="section-title">AWMIC <span>Merch</span></h2>
+    <p class="section-desc">Rep the AWMIC brand in Roblox. Get the official shirt and pants — available right now on the Roblox catalog.</p>
+    <div class="merch-grid">
+      <div class="merch-card">
+        <div class="merch-badge">New Drop</div>
+        <div class="merch-img">👕</div>
+        <div class="merch-body">
+          <div class="merch-name">AWMIC's Shirt</div>
+          <div class="merch-sub">Official Roblox Catalog Item · Wearable</div>
+          <div class="merch-row">
+            <div class="merch-price">R$ Free</div>
+            <a class="btn-merch" href="https://www.roblox.com/catalog/6886365584/awmics-shirt" target="_blank">Get on Roblox →</a>
+          </div>
+        </div>
+      </div>
+      <div class="merch-card">
+        <div class="merch-badge">New Drop</div>
+        <div class="merch-img">👖</div>
+        <div class="merch-body">
+          <div class="merch-name">AWMIC's Pant</div>
+          <div class="merch-sub">Official Roblox Catalog Item · Wearable</div>
+          <div class="merch-row">
+            <div class="merch-price">R$ Free</div>
+            <a class="btn-merch" href="https://www.roblox.com/catalog/6894273386/awmics-pant" target="_blank">Get on Roblox →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1.5rem; text-align:center;">
+      <p style="color:#555; font-size:13px; margin-bottom:0.75rem;">Want the full look? Get both pieces and flex the AWMIC fit in any Roblox game.</p>
+      <a class="btn-primary" href="https://www.roblox.com/users/1078537857/profile" target="_blank">View Roblox Profile →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <p class="section-tag">The Creator</p>
+    <h2 class="section-title">Meet <span>Rayyan</span></h2>
+    <div class="about-grid">
+      <div class="about-avatar">🎮</div>
+      <div class="about-info">
+        <div class="about-name">Rayyan Sau</div>
+        <div class="about-handle">@AWMIC · Creator · CS Student</div>
+        <p class="about-text">
+          19-year-old Roblox content creator making YouTube videos that hit differently. From million-view Jailbreak grind guides to fresh gameplay content — AWMIC brings the energy every time.
+          <br><br>
+          Also a Computer Science student, available for freelance work. Behind the controller and behind the keyboard.
+        </p>
+        <div class="chips">
+          <span class="chip">Roblox</span>
+          <span class="chip">YouTube</span>
+          <span class="chip">CS Student</span>
+          <span class="chip">19 y/o</span>
+          <span class="chip">Freelancer</span>
+          <span class="chip">India</span>
+        </div>
+        <div class="social-row">
+          <a class="social-btn" href="https://www.youtube.com/@AWMIC/videos" target="_blank">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#e63946"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.6 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>
+            YouTube
+          </a>
+          <a class="social-btn" href="https://discord.com/invite/Xnf2thQRxY" target="_blank">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#5865f2"><path d="M20.3 4.4A19.9 19.9 0 0 0 15.4 3a.1.1 0 0 0-.1 0 13.9 13.9 0 0 0-.6 1.3 18.4 18.4 0 0 0-5.5 0A13.3 13.3 0 0 0 8.6 3a.1.1 0 0 0-.1 0A19.8 19.8 0 0 0 3.7 4.4 20.3 20.3 0 0 0 .7 19.5a20 20 0 0 0 6.1 3.1.1.1 0 0 0 .1 0 14.5 14.5 0 0 0 1.3-2.1.1.1 0 0 0-.1-.1 13.2 13.2 0 0 1-1.9-.9.1.1 0 0 1 0-.1l.4-.3a.1.1 0 0 1 .1 0 14.2 14.2 0 0 0 12.1 0 .1.1 0 0 1 .1 0l.4.3a.1.1 0 0 1 0 .1 12.6 12.6 0 0 1-1.9.9.1.1 0 0 0 0 .1 16.4 16.4 0 0 0 1.3 2.1.1.1 0 0 0 .1 0 19.9 19.9 0 0 0 6.1-3.1 20.2 20.2 0 0 0-3-15.1zM8.1 16.3a2.3 2.3 0 0 1-2.1-2.4 2.3 2.3 0 0 1 2.1-2.4 2.3 2.3 0 0 1 2.1 2.4 2.3 2.3 0 0 1-2.1 2.4zm7.8 0a2.3 2.3 0 0 1-2.1-2.4 2.3 2.3 0 0 1 2.1-2.4 2.3 2.3 0 0 1 2.1 2.4 2.3 2.3 0 0 1-2.1 2.4z"/></svg>
+            Discord
+          </a>
+          <a class="social-btn" href="https://www.roblox.com/users/1078537857/profile" target="_blank">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#e63946"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+            Roblox
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <p class="section-tag">Get in Touch</p>
+    <h2 class="section-title">Contact <span>AWMIC</span></h2>
+    <p class="section-desc">For collabs, business, or just to say hi — reach out through any of these channels.</p>
+    <div class="contact-grid">
+      <div class="contact-block">
+        <h3>Links & Socials</h3>
+        <div class="contact-item">
+          <div class="contact-icon">▶</div>
+          <div>
+            <div class="contact-label">YouTube</div>
+            <div class="contact-val"><a href="https://www.youtube.com/@AWMIC/videos" target="_blank">youtube.com/@AWMIC</a></div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">💬</div>
+          <div>
+            <div class="contact-label">Discord Server</div>
+            <div class="contact-val"><a href="https://discord.com/invite/Xnf2thQRxY" target="_blank">discord.gg/Xnf2thQRxY</a></div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🎮</div>
+          <div>
+            <div class="contact-label">Roblox Profile</div>
+            <div class="contact-val"><a href="https://www.roblox.com/users/1078537857/profile" target="_blank">@AWMIC on Roblox</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="contact-block">
+        <h3>For Business</h3>
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1.5rem;">
+          <p style="color:#666; font-size:14px; line-height:1.7; margin-bottom:1.5rem;">
+            Rayyan is a 19-year-old Computer Science student open to freelance opportunities — content creation collabs, projects, and more.
+          </p>
+          <div class="chips">
+            <span class="chip">Collab</span>
+            <span class="chip">Shoutout</span>
+            <span class="chip">Freelance</span>
+            <span class="chip">CS Projects</span>
+          </div>
+          <div style="margin-top:1.5rem;">
+            <a class="btn-primary" href="https://discord.com/invite/Xnf2thQRxY" target="_blank">Message on Discord</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 <span>AWMIC</span> · Rayyan Sau · Made with ❤️ for the Roblox community</p>
+</footer>
+
+<script>
+  function show(id) {
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+  }
+</script>
+</body>
+</html>
